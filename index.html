@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App de Auditoría y Diagnóstico Archivístico</title>
+
+  <style>
+    /* ==========================================
+       PALETA DE COLORES: AZUL, AMARILLO Y BLANCO
+       ========================================== */
+    :root {
+      --azul-oscuro: #1b365d;
+      --azul-medio: #2b548a;
+      --azul-claro: #e8f0fe;
+      --amarillo-principal: #ffcc00;
+      --amarillo-suave: #fff8d6;
+      --blanco: #ffffff;
+      --gris-claro: #f4f6f9;
+      --gris-borde: #d1d5db;
+      --texto-oscuro: #1f2937;
+      --rojo-alto: #dc2626;
+      --naranja-medio: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--gris-claro);
+      color: var(--texto-oscuro);
+      padding: 15px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      background-color: var(--azul-oscuro);
+      color: var(--blanco);
+      padding: 20px;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 5px solid var(--amarillo-principal);
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--amarillo-principal);
+    }
+
+    /* SECCIONES DE FORMULARIO */
+    .card {
+      background: var(--blanco);
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      border-left: 5px solid var(--azul-medio);
+    }
+
+    .card h2 {
+      color: var(--azul-oscuro);
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--azul-claro);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h2::before {
+      content: '';
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background-color: var(--amarillo-principal);
+      border-radius: 50%;
+    }
+
+    /* FORM GRID */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      color: var(--azul-oscuro);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 10px;
+      border: 1px solid var(--gris-borde);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--azul-medio);
+      box-shadow: 0 0 0 3px var(--azul-claro);
+    }
+
+    /* EVALUACIÓN DE PREGUNTAS */
+    .question-block {
+      background-color: var(--gris-claro);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 1px solid var(--gris-borde);
+    }
+
+    .question-title {
+      font-weight: bold;
+      color: var(--azul-oscuro);
+      margin-bottom: 8px;
+    }
+
+    .category-badge {
+      display: inline-block;
+      background: var(--azul-medio);
+      color: var(--blanco);
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    /* BOTONES */
+    .btn {
+      background-color: var(--amarillo-principal);
+      color: var(--azul-oscuro);
+      font-weight: bold;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn:hover {
+      background-color: #e6b800;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    /* RESULTADOS Y TABLA */
+    .dashboard-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: var(--azul-claro);
+      border-left: 4px solid var(--azul-medio);
+      padding: 15px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .metric-card.highlight {
+      background: var(--amarillo-suave);
+      border-left-color: var(--amarillo-principal);
+    }
+
+    .metric-value {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--azul-oscuro);
+    }
+
+    .metric-label {
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    /* TABLA DE HALLAZGOS (ESTILO IMAGEN) */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 15px;
+      background: var(--blanco);
+    }
+
+    th {
+      background-color: var(--azul-oscuro);
+      color: var(--blanco);
+      padding: 10px;
+      text-align: center;
+      border: 1px solid var(--azul-medio);
+    }
+
+    td {
+      padding: 8px 10px;
+      border: 1px solid var(--gris-borde);
+      vertical-align: middle;
+    }
+
+    .tag-no {
+      color: var(--rojo-alto);
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .tag-parcial {
+      color: var(--texto-oscuro);
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .tag-cumple {
+      color: green;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .risk-alto {
+      color: var(--rojo-alto);
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .risk-medio {
+      color: var(--naranja-medio);
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .chart-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    canvas {
+      max-width: 280px;
+      max-height: 280px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- ENCABEZADO -->
+    <header>
+      <h1>Sistema de Diagnóstico y Auditoría Archivística</h1>
+      <p>Generación Automática de Hallazgos y Planes de Mejora</p>
+    </header>
+
+    <!-- FORMULARIO DE DATOS GENERALES -->
+    <form id="auditForm">
+      <div class="card">
+        <h2>1. Información General de la Empresa y Auditor</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="empresaNombre">Nombre de la Empresa / Entidad *</label>
+            <input type="text" id="empresaNombre" required placeholder="Ej. Empresa Corp S.A.S.">
+          </div>
+          <div class="form-group">
+            <label for="empresaNit">NIT / Identificación Fiscal *</label>
+            <input type="text" id="empresaNit" required placeholder="Ej. 900.123.456-7">
+          </div>
+          <div class="form-group">
+            <label for="empresaDireccion">Dirección Principal</label>
+            <input type="text" id="empresaDireccion" placeholder="Calle / Carrera #">
+          </div>
+          <div class="form-group">
+            <label for="empresaTelefono">Teléfono de Contacto</label>
+            <input type="tel" id="empresaTelefono" placeholder="300 000 0000">
+          </div>
+          <div class="form-group">
+            <label for="auditorNombre">Nombre del Auditor *</label>
+            <input type="text" id="auditorNombre" required placeholder="Ej. Juan Pérez">
+          </div>
+          <div class="form-group">
+            <label for="auditorCargo">Cargo del Auditor *</label>
+            <input type="text" id="auditorCargo" required placeholder="Ej. Auditor Archivístico Lead">
+          </div>
+          <div class="form-group">
+            <label for="auditFecha">Fecha de Evaluación *</label>
+            <input type="date" id="auditFecha" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN DE EVALUACIÓN Y PREGUNTAS -->
+      <div class="card">
+        <h2>2. Cuestionario de Evaluación y Diagnóstico</h2>
+        <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">
+          Responda a cada aspecto evaluado. Al seleccionar <b>No</b> o <b>Parcial</b>, la aplicación generará automáticamente el hallazgo, causa, riesgo y plan de acción correspondiente.
+        </p>
+
+        <div id="questionsContainer">
+          <!-- Las preguntas se cargan dinámicamente desde JavaScript -->
+        </div>
+      </div>
+
+      <button type="submit" class="btn">GENERAR DIAGNÓSTICO Y GRÁFICOS</button>
+    </form>
+
+    <!-- SECCIÓN DE RESULTADOS (OCULTA HASTA GENERAR) -->
+    <div id="resultsSection" class="card hidden" style="margin-top: 25px;">
+      <h2>3. Informe de Diagnóstico y Cuadro de Hallazgos</h2>
+      
+      <!-- RESUMEN EN MÉTRICAS -->
+      <div class="dashboard-summary">
+        <div class="metric-card">
+          <div class="metric-value" id="valCumplimiento">0%</div>
+          <div class="metric-label">% Cumplimiento Global</div>
+        </div>
+        <div class="metric-card highlight">
+          <div class="metric-value" id="valTotalHallazgos">0</div>
+          <div class="metric-label">Hallazgos Detectados</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="valRiesgoAlto" style="color:var(--rojo-alto);">0</div>
+          <div class="metric-label">Riesgos Altos</div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO CIRCULAR -->
+      <div class="chart-container">
+        <canvas id="chartCanvas"></canvas>
+      </div>
+
+      <!-- TABLA RESULTANTE (FORMATO DE LA IMAGEN) -->
+      <h3 style="color:var(--azul-oscuro); margin-top:20px;">Matriz de Hallazgos Generados Automáticamente</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>CATEGORÍA</th>
+              <th>ASPECTO EVALUADO</th>
+              <th>RESULTADO</th>
+              <th>HALLAZGO</th>
+              <th>¿POR QUÉ OCURRE?<br>(CAUSA)</th>
+              <th>NIVEL DE RIESGO</th>
+              <th>¿QUÉ MEJORA SE DEBE HACER?</th>
+              <th>¿CÓMO SE VA A MEJORAR?<br>(ACCIÓN)</th>
+              <th>RESPONSABLE</th>
+              <th>TIEMPO</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Filas generadas por JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // BASE DE DATOS DE PREGUNTAS Y MATRIZ AUTOMÁTICA
+    const preguntas = [
+      {
+        id: "p1",
+        categoria: "ASPECTOS ADMINISTRATIVOS",
+        aspecto: "Comité Interno de Archivo",
+        pregunta: "¿Cuenta la entidad con un Comité Interno de Archivo formalmente constituido y actualizado?",
+        respuestas: {
+          "No": {
+            hallazgo: "No existe acto administrativo actualizado.",
+            causa: "Falta de actualización documental.",
+            riesgo: "ALTO",
+            mejora: "Actualizar el acto administrativo y formalizar el comité.",
+            accion: "La Secretaría General elaborará el acto administrativo y lo presentará para aprobación.",
+            responsable: "Secretaría General",
+            tiempo: "30 días"
+          },
+          "Parcial": {
+            hallazgo: "El Comité existe pero no sesiona con la periodicidad requerida.",
+            causa: "Falta de agenda institucional y seguimiento.",
+            riesgo: "MEDIO",
+            mejora: "Reactivar las sesiones periódicas del Comité.",
+            accion: "Establecer cronograma anual de reuniones e informes.",
+            responsable: "Secretaría General",
+            tiempo: "15 días"
+          }
+        }
+      },
+      {
+        id: "p2",
+        categoria: "ASPECTOS ADMINISTRATIVOS",
+        aspecto: "Manual de funciones",
+        pregunta: "¿El manual de funciones incluye responsabilidades especificas para la gestión documental?",
+        respuestas: {
+          "No": {
+            hallazgo: "El manual de funciones no asigna roles archivísticos a ningún área.",
+            causa: "Desconocimiento normativo en la estructura de cargos.",
+            riesgo: "ALTO",
+            mejora: "Asignar roles y perfiles archivísticos oficiales.",
+            accion: "Rediseñar perfiles con inclusión de funciones archivísticas.",
+            responsable: "Talento Humano",
+            tiempo: "30 días"
+          },
+          "Parcial": {
+            hallazgo: "El manual de funciones no incluye funciones archivísticas detalladas.",
+            causa: "No se han actualizado los perfiles institucionales.",
+            riesgo: "MEDIO",
+            mejora: "Actualizar el manual de funciones incluyendo roles archivísticos.",
+            accion: "Talento Humano actualizará el manual y lo socializará con los funcionarios.",
+            responsable: "Talento Humano",
+            tiempo: "20 días"
+          }
+        }
+      },
+      {
+        id: "p3",
+        categoria: "FUNCIÓN ARCHIVÍSTICA",
+        aspecto: "TRD publicadas en la página web",
+        pregunta: "¿Las Tablas de Retención Documental (TRD) están publicadas de acceso público en el portal web?",
+        respuestas: {
+          "No": {
+            hallazgo: "Las TRD no están publicadas en la página web.",
+            causa: "Falta de procedimiento de publicación.",
+            riesgo: "MEDIO",
+            mejora: "Publicar las TRD actualizadas en la página web.",
+            accion: "Gestión Documental y TIC publicarán los documentos en el portal institucional.",
+            responsable: "Gestión Documental - TIC",
+            tiempo: "15 días"
+          },
+          "Parcial": {
+            hallazgo: "TRD publicadas obsoletas o desactualizadas.",
+            causa: "Falta de coordinación con el área de tecnología.",
+            riesgo: "MEDIO",
+            mejora: "Sustituir versión anterior por las TRD aprobadas vigentes.",
+            accion: "Actualizar archivos en el repositorio de transparencia.",
+            responsable: "Gestión Documental - TIC",
+            tiempo: "10 días"
+          }
+        }
+      },
+      {
+        id: "p4",
+        categoria: "FUNCIÓN ARCHIVÍSTICA",
+        aspecto: "Programa de Gestión Documental (PGD) aprobado",
+        pregunta: "¿Dispone la entidad de un PGD debidamente aprobado y en ejecución?",
+        respuestas: {
+          "No": {
+            hallazgo: "No existe un Programa de Gestión Documental elaborado.",
+            causa: "Falta de personal especializado asignado.",
+            riesgo: "ALTO",
+            mejora: "Formular y aprobar el PGD institucional.",
+            accion: "Contratar o elaborar el PGD bajo la norma vigente.",
+            responsable: "Gestión Documental",
+            tiempo: "45 días"
+          },
+          "Parcial": {
+            hallazgo: "El PGD no cuenta con aprobación formal.",
+            causa: "Falta de seguimiento a la normatividad archivística.",
+            riesgo: "MEDIO",
+            mejora: "Aprobar el PGD mediante acto administrativo.",
+            accion: "Elaborar el PGD y presentarlo a la alta dirección para aprobación.",
+            responsable: "Gestión Documental",
+            tiempo: "30 días"
+          }
+        }
+      },
+      {
+        id: "p5",
+        categoria: "PRESERVACIÓN",
+        aspecto: "Humedad",
+        pregunta: "¿El depósito de archivo cuenta con condiciones controladas de humedad y filtraciones?",
+        respuestas: {
+          "No": {
+            hallazgo: "Se presenta humedad en paredes y techo del depósito.",
+            causa: "Falta de mantenimiento preventivo del edificio.",
+            riesgo: "ALTO",
+            mejora: "Reparar filtraciones y controlar humedad relativa.",
+            accion: "Infraestructura realizará las reparaciones y se instalarán deshumidificadores.",
+            responsable: "Infraestructura",
+            tiempo: "60 días"
+          },
+          "Parcial": {
+            hallazgo: "Lecturas esporádicas de humedad fuera del rango óptimo.",
+            causa: "Falta de equipos de medición calibrados.",
+            riesgo: "MEDIO",
+            mejora: "Instalar termohigrómetros y hacer seguimiento.",
+            accion: "Adquirir e instalar instrumentos de control ambiental.",
+            responsable: "Infraestructura",
+            tiempo: "15 días"
+          }
+        }
+      },
+      {
+        id: "p6",
+        categoria: "PRESERVACIÓN",
+        aspecto: "Pinturas ignífugas",
+        pregunta: "¿Las áreas del archivo poseen recubrimiento con pinturas retardantes al fuego (ignífugas)?",
+        respuestas: {
+          "No": {
+            hallazgo: "No existen pinturas ignífugas en el depósito.",
+            causa: "Infraestructura no adecuada.",
+            riesgo: "ALTO",
+            mejora: "Aplicar pintura ignífuga certificada.",
+            accion: "Se aplicará pintura ignífuga certificada durante el mantenimiento locativo.",
+            responsable: "Infraestructura",
+            tiempo: "60 días"
+          },
+          "Parcial": {
+            hallazgo: "Solo un sector del archivo cuenta con protección ignífuga.",
+            causa: "Mantenimiento locativo incompleto.",
+            riesgo: "MEDIO",
+            mejora: "Cubrir el 100% de los depósitos documentales.",
+            accion: "Programar fase 2 de aplicación de pintura en áreas faltantes.",
+            responsable: "Infraestructura",
+            tiempo: "30 días"
+          }
+        }
+      },
+      {
+        id: "p7",
+        categoria: "PRESERVACIÓN",
+        aspecto: "Condiciones ambientales - Iluminación",
+        pregunta: "¿La iluminación del depósito protege la documentación contra luz solar directa o calor extremo?",
+        respuestas: {
+          "No": {
+            hallazgo: "Iluminación natural directa incidiendo sobre las cajas y estantes.",
+            causa: "Ventanas sin películas de protección UV.",
+            riesgo: "ALTO",
+            mejora: "Adecuar cortinas UV o bloquear luz solar directa.",
+            accion: "Instalar filtros solares en ventanas del archivo.",
+            responsable: "Infraestructura",
+            tiempo: "15 días"
+          },
+          "Parcial": {
+            hallazgo: "La iluminación es insuficiente.",
+            causa: "Infraestructura inadecuada.",
+            riesgo: "MEDIO",
+            mejora: "Instalar iluminación LED adecuada.",
+            accion: "Se cambiarán las luminarias y se realizará mantenimiento eléctrico.",
+            responsable: "Infraestructura",
+            tiempo: "20 días"
+          }
+        }
+      }
+    ];
+
+    // CARGAR PREGUNTAS EN EL DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      // Fecha de hoy por defecto
+      document.getElementById('auditFecha').value = new Date().toISOString().split('T')[0];
+
+      const container = document.getElementById('questionsContainer');
+      preguntas.forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'question-block';
+        div.innerHTML = `
+          <span class="category-badge">${p.categoria}</span>
+          <div class="question-title">${idx + 1}. ${p.aspecto}</div>
+          <p style="font-size:0.85rem; margin-bottom:10px;">${p.pregunta}</p>
+          <div class="form-group">
+            <select id="${p.id}" required>
+              <option value="Cumple">Cumple (Conforme)</option>
+              <option value="Parcial" selected>Parcial (Cumplimiento Incompleto)</option>
+              <option value="No">No (Incumplimiento / Hallazgo)</option>
+            </select>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    });
+
+    // PROCESAR FORMULARIO
+    document.getElementById('auditForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      let total = preguntas.length;
+      let cumpleCount = 0;
+      let parcialCount = 0;
+      let noCount = 0;
+      let riesgoAltoCount = 0;
+
+      const tableBody = document.getElementById('tableBody');
+      tableBody.innerHTML = '';
+
+      preguntas.forEach(p => {
+        const val = document.getElementById(p.id).value;
+        let hallazgoInfo = null;
+
+        if (val === 'Cumple') {
+          cumpleCount++;
+        } else if (val === 'Parcial') {
+          parcialCount++;
+          hallazgoInfo = p.respuestas['Parcial'];
+        } else if (val === 'No') {
+          noCount++;
+          hallazgoInfo = p.respuestas['No'];
+        }
+
+        if (hallazgoInfo && hallazgoInfo.riesgo === 'ALTO') {
+          riesgoAltoCount++;
+        }
+
+        // Construir Fila de la Tabla
+        const tr = document.createElement('tr');
+        
+        let resultadoClass = val === 'No' ? 'tag-no' : (val === 'Parcial' ? 'tag-parcial' : 'tag-cumple');
+        let riesgoClass = hallazgoInfo ? (hallazgoInfo.riesgo === 'ALTO' ? 'risk-alto' : 'risk-medio') : '';
+
+        tr.innerHTML = `
+          <td style="font-weight:bold; color:var(--azul-medio);">${p.categoria}</td>
+          <td>${p.aspecto}</td>
+          <td class="${resultadoClass}">${val}</td>
+          <td>${hallazgoInfo ? hallazgoInfo.hallazgo : 'Sin novedad registrado.'}</td>
+          <td>${hallazgoInfo ? hallazgoInfo.causa : 'N/A'}</td>
+          <td class="${riesgoClass}">${hallazgoInfo ? hallazgoInfo.riesgo : 'BAJO'}</td>
+          <td>${hallazgoInfo ? hallazgoInfo.mejora : 'Mantener condiciones actuales.'}</td>
+          <td>${hallazgoInfo ? hallazgoInfo.accion : 'Seguimiento de rutina.'}</td>
+          <td>${hallazgoInfo ? hallazgoInfo.responsable : 'Área Archivística'}</td>
+          <td style="text-align:center;">${hallazgoInfo ? hallazgoInfo.tiempo : 'N/A'}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      // CALCULOS Y PORCENTAJES
+      // Asignamos pesos: Cumple = 100%, Parcial = 50%, No = 0%
+      let puntajeObtenido = (cumpleCount * 100) + (parcialCount * 50);
+      let pctCumplimiento = Math.round(puntajeObtenido / total);
+
+      document.getElementById('valCumplimiento').textContent = `${pctCumplimiento}%`;
+      document.getElementById('valTotalHallazgos').textContent = noCount + parcialCount;
+      document.getElementById('valRiesgoAlto').textContent = riesgoAltoCount;
+
+      // MOSTRAR SECCIÓN DE RESULTADOS
+      const resSec = document.getElementById('resultsSection');
+      resSec.classList.remove('hidden');
+      resSec.scrollIntoView({ behavior: 'smooth' });
+
+      // DIBUJAR GRÁFICO CANVAS
+      renderChart(cumpleCount, parcialCount, noCount);
+    });
+
+    // DIBUJO DE GRÁFICO CIRCULAR EN CANVAS (SIN LIBRERÍAS EXTERNAS)
+    function renderChart(cumple, parcial, no) {
+      const canvas = document.getElementById('chartCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 280;
+      canvas.height = 280;
+
+      const total = cumple + parcial + no;
+      if (total === 0) return;
+
+      const slices = [
+        { value: cumple, color: '#22c55e', label: 'Cumple' },
+        { value: parcial, color: '#ffcc00', label: 'Parcial' },
+        { value: no, color: '#dc2626', label: 'No' }
+      ];
+
+      let startAngle = 0;
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 100;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      slices.forEach(slice => {
+        if (slice.value === 0) return;
+
+        const sliceAngle = (slice.value / total) * 2 * Math.PI;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+        ctx.closePath();
+        ctx.fillStyle = slice.color;
+        ctx.fill();
+
+        startAngle += sliceAngle;
+      });
+
+      // Círculo central para dona
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 55, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Texto central
+      ctx.fillStyle = '#1b365d';
+      ctx.font = 'bold 14px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DIAGNÓSTICO', centerX, centerY - 8);
+      ctx.font = '11px Arial';
+      ctx.fillText('RESULTADOS', centerX, centerY + 10);
+    }
+  </script>
+</body>
+</html>
